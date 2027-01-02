@@ -15,15 +15,22 @@ article h2{margin:2px 0;font-size:1.1rem;color:var(--g)}article small{color:#556
 .nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:14px}#go{width:100px}
 #load{text-align:center;padding:50px}#load i{display:inline-block;width:52px;height:52px;border:6px solid var(--l);border-top-color:var(--g);border-radius:50%;animation:r .8s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
 #foot{display:none;text-align:center}
-@media print{body{background:#fff;font-size:11px}main{max-width:none;padding:0}header{background:none;color:#000;text-align:center;padding:0 0 8px}header a,.bar,#panel,#chips,#sug,#count,.nav,#load{display:none!important}.grid{grid-template-columns:repeat(3,1fr);gap:5px}article{break-inside:avoid;border:1px solid #999;padding:5px}article h2{color:#000;font-size:12px}mark{background:none}#foot{display:block}}
+.stick{position:sticky;top:0;z-index:3;background:#eef3f1;padding:1px 0;max-height:60vh;overflow:auto}.stick p{margin:4px 0}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.top small{text-align:right;white-space:nowrap}
+.dev a{color:inherit}span.dev{font-size:.95rem}footer{text-align:center;padding:16px;font-weight:700}#print{display:none}
+@page{size:A4 portrait;margin:7mm}
+@media print{body{background:#fff}main{display:none}#print{display:block}.sheet{break-after:page}.sheet:last-child{break-after:auto}
+.sheet h3{text-align:center;margin:0 0 2mm;font-size:13pt}.sheet .grid{grid-template-columns:repeat(3,1fr);gap:1.5mm}
+.sheet article{break-inside:avoid;border:1px solid #777;border-radius:3px;padding:1mm 1.5mm;font-size:7.5pt;line-height:1.3;min-width:0}
+.sheet h2{font-size:8.5pt;color:#000}.sheet small{font-size:6.5pt}.sheet mark{background:none}.sheet p{text-align:center;margin:2mm 0 0;font-size:8pt}}
 </style></head><body><main>
 <header><a id="home" href="./" hidden>← সব ইউনিয়ন</a><h1 id="title">ইউনিয়ন পরিষদ তালিকা</h1></header>
 <div id="load" role="status"><i></i><p>তালিকা লোড হচ্ছে…</p></div><div class="grid" id="land"></div>
-<div id="app" hidden><div class="bar"><input id="q" type="search" placeholder="নাম, পিতা, মাতা, ঠিকানা বা NID লিখুন"><button id="fb">⚙ ফিল্টার</button><button id="clr">সব মুছুন</button><a class="dev" href="https://www.facebook.com/NonigopalS" target="_blank" rel="noopener">Nonigopal Ray</a></div>
-<div id="panel" hidden></div><div id="chips"></div><div id="sug"></div><p id="count"></p><div class="grid" id="tb"></div>
+<div id="app" hidden><div class="stick"><div class="bar"><input id="q" type="search" placeholder="নাম, পিতা, মাতা, ঠিকানা বা NID লিখুন"><button id="fb">⚙ ফিল্টার</button><button id="clr">সব মুছুন</button><span class="dev">Developer <a href="https://www.facebook.com/NonigopalS" target="_blank" rel="noopener">Nonigopal Ray</a></span></div>
+<div id="panel" hidden></div><div id="chips"></div><div id="sug"></div><p id="count"></p></div><div class="grid" id="tb"></div>
 <div class="nav"><button id="pv">আগের</button><b id="pn"></b><button id="nx">পরের</button><input id="go" type="number" min="1" placeholder="পাতা নং"><button id="gb">যান</button></div>
 <div class="nav"><button id="p1">🖨 এই পাতা প্রিন্ট</button><button id="pa">🖨 সব ফলাফল প্রিন্ট</button></div>
-<p id="foot">Website Developer: Nonigopal Ray</p></div></main>
+</div><footer>Developer <a href="https://www.facebook.com/NonigopalS" target="_blank" rel="noopener">Nonigopal Ray</a><br><small>https://www.facebook.com/NonigopalS</small></footer></main><div id="print"></div>
 <script>
 const LIST="{% for f in site.static_files %}{% if f.extname == '.json' and f.path contains '/data/' %}{{ f.name }}|{% endif %}{% endfor %}";
 {% raw %}
@@ -50,14 +57,14 @@ if(V.some(v=>v.l===last))return;
 const L=V.map(v=>{const dk=dist(k,v.k),d=bn?dist(last,v.l):dk;return{v,d,dk}}).filter(x=>x.dk<=(k.length>3?1:0)||(bn&&x.d<=(last.length>4?2:1))).sort((a,b)=>a.d-b.d||a.dk-b.dk||b.v.n-a.v.n).slice(0,6);
 if(L.length)box.append('আপনি কি খুঁজছেন: ');
 L.forEach(({v})=>{const b=document.createElement('button');b.textContent=v.w;b.onclick=()=>{parts[parts.length-1]=v.w;$('q').value=parts.join(' ');run()};box.append(b,' ')})}
-const F=[[8,'পর্যায়'],[5,'ওয়ার্ড'],[6,'ঠিকানা']],sel={8:new Set,5:new Set,6:new Set};
+const F=[[7,'পর্যায়'],[5,'ওয়ার্ড'],[6,'ঠিকানা']],sel={7:new Set,5:new Set,6:new Set};
 let D=[],res=[],page=0,text,keys,V;
 const mask=x=>/^\d{10,}$/.test(x)?x.slice(0,2)+'•'.repeat(x.length-5)+x.slice(-3):x;
 function run(){const w=split(norm($('q').value)).map(x=>({x:mask(x),k:key(x)})),a=[],b=[];
 D.forEach((r,i)=>{if(!F.every(([c])=>!sel[c].size||sel[c].has(r[c])))return;
 if(w.every(q=>text[i].includes(q.x)))a.push(r);else if(w.every(q=>text[i].includes(q.x)||(q.k.length>1&&keys[i].some(y=>q.k.length>2?y.startsWith(q.k):y===q.k))))b.push(r)});
 res=a.concat(b);page=0;draw();chips();suggest()}
-const card=r=>`<article><small>ক্রমিক ${esc(r[0])} · পর্যায় ${esc(r[8])}</small><h2>${hl(r[1])}</h2><div>পিতা: ${hl(r[2])}</div><div>মাতা: ${hl(r[3])}</div><div>NID: ${esc(r[4])}</div><div>${hl(r[5])}</div><div>${hl(r[6])}</div></article>`;
+const card=r=>`<article><div class="top"><h2>${hl(r[1])}</h2><small>ক্রমিক ${esc(r[0])}<br>পর্যায় ${esc(r[7])}</small></div><div>পিতা: ${hl(r[2])}</div><div>মাতা: ${hl(r[3])}</div><div>NID: ${esc(r[4])}</div><div>${hl(r[5])}</div><div>${hl(r[6])}</div></article>`;
 let hl=esc;
 const pages=()=>Math.max(1,Math.ceil(res.length/24));
 function draw(){const w=split($('q').value.normalize('NFC')).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));const re=w.length&&new RegExp('('+w.join('|')+')','gi');
@@ -73,8 +80,10 @@ document.addEventListener('pointerdown',e=>{if(!$('panel').contains(e.target)&&e
 $('clr').onclick=()=>{$('q').value='';F.forEach(([c])=>sel[c].clear());panel();run()};
 $('pv').onclick=()=>{page--;draw()};$('nx').onclick=()=>{page++;draw()};
 const jump=()=>{const n=parseInt($('go').value);if(n){page=Math.min(pages(),Math.max(1,n))-1;draw()}};$('gb').onclick=jump;$('go').onkeydown=e=>{if(e.key==='Enter')jump()};
-$('p1').onclick=()=>print();$('pa').onclick=()=>{$('tb').innerHTML=res.map(card).join('');print()};
-addEventListener('afterprint',draw);
+function sheets(list){let s='';for(let i=0;i<list.length;i+=24)s+=`<section class="sheet"><h3>${esc($('title').textContent)}</h3><div class="grid">${list.slice(i,i+24).map(card).join('')}</div><p>Developer Nonigopal Ray · https://www.facebook.com/NonigopalS</p></section>`;$('print').innerHTML=s}
+let all=false;const current=()=>res.slice(page*24,page*24+24);
+$('p1').onclick=()=>print();$('pa').onclick=()=>{all=true;print()};
+addEventListener('beforeprint',()=>sheets(all?res:current()));addEventListener('afterprint',()=>{all=false});
 async function start(){const files=LIST.startsWith('{')?['koimari-1.json']:LIST.split('|').filter(Boolean);
 const all=await Promise.all(files.map(async f=>{const r=await fetch('data/'+f);if(!r.ok)throw f;return{id:f.replace(/-\d+\.json$/,''),...await r.json()}}));
 const u=new URLSearchParams(location.search).get('u'),mine=all.filter(d=>d.id===u).sort((a,b)=>a.phase-b.phase);
