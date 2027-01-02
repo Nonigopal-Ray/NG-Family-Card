@@ -24,7 +24,7 @@ article h2{margin:2px 0;font-size:1.1rem;color:var(--g)}article small{color:#556
 .sheet article{break-inside:avoid;border:1px solid #777;border-radius:3px;padding:1mm 1.5mm;font-size:7.5pt;line-height:1.3;min-width:0}
 .sheet h2{font-size:8.5pt;color:#000}.sheet small{font-size:6.5pt}.sheet mark{background:none}.sheet p{text-align:center;margin:2mm 0 0;font-size:8pt}}
 #chips,#more{display:flex;flex-wrap:wrap;gap:4px}#more{margin-bottom:6px}#chips button,#more button{font-size:11px;line-height:1.3;padding:2px 8px;margin:0}
-#panel{font-size:14px}#fq{width:100%;margin:8px 0}
+#panel{font-size:14px}.fq{width:100%;margin-bottom:6px;padding:5px 10px}
 </style></head><body><main>
 <header><a id="home" href="./" hidden>← সব ইউনিয়ন</a><h1 id="title">ইউনিয়ন পরিষদ তালিকা</h1></header>
 <div id="load" role="status"><i></i><p>তালিকা লোড হচ্ছে…</p></div><div class="grid" id="land"></div>
@@ -40,7 +40,8 @@ const $=i=>document.getElementById(i),norm=s=>s.normalize('NFC').toLowerCase().r
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const el=(t,p,text)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;p.append(e);return e};
 const MAP={};'ক:k খ:k গ:g ঘ:g ঙ:ng চ:s ছ:s জ:j ঝ:j ঞ:n ট:t ঠ:t ড:d ঢ:d ণ:n ত:t থ:t দ:d ধ:d ন:n প:p ফ:f ব:b ভ:b ম:m য:j র:r ল:l শ:s ষ:s স:s হ:h ড়:r ঢ়:r য়: ৎ:t ং:ng ৃ:r ঋ:r অ:a আ:a ই:a ঈ:a উ:a ঊ:a এ:a ঐ:a ও:a ঔ:a'.split(' ').forEach(p=>{const[a,b]=p.split(':');MAP[a.normalize('NFC')]=b});
-function key(w){w=norm(w);if(/^\d+$/.test(w))return w;
+const KC=new Map;function key(w){let v=KC.get(w);if(v===undefined)KC.set(w,v=rawKey(w));return v}
+function rawKey(w){w=norm(w);if(/^\d+$/.test(w))return w;
 if(/^(মোঃ?|md\.?|mohammad|muhammad|mohammed)$/.test(w))return'md';
 if(/^(মোছাঃ?|মোসাঃ?|মোসাম্মৎ|mst\.?|most\.?|mosa\.?|mosammat)$/.test(w))return'mst';
 w=w.replace(/ক্ষ/g,'ক').replace(/্য/g,'').replace(/য়/g,'').replace(/[ঀ-৿]/g,c=>MAP[c]||'');
@@ -76,17 +77,21 @@ $('count').textContent=`মোট ${D.length} জনের মধ্যে ${res
 function chips(){const box=$('chips'),more=$('more');box.textContent=more.textContent='';F.forEach(([c])=>sel[c].forEach(v=>{el('button',box,`${v} ✕`).onclick=()=>{sel[c].delete(v);run()}}));
 const k=[...box.children],extra=k.filter(x=>x.offsetTop>k[0].offsetTop);more.append(...extra)}
 addEventListener('resize',chips);
-function options(){const q=split(norm($('q').value)).map(mask),f=split(norm($('fq').value));
-F.forEach(([c])=>{const l=$('l'+c),top=l.scrollTop,m=new Map;
-D.forEach((r,i)=>{if(q.every(x=>text[i].includes(x)||keys[i].some(y=>key(x).length>1&&y.startsWith(key(x))))&&F.every(([o])=>o===c||!sel[o].size||sel[o].has(r[o])))m.set(r[c],(m.get(r[c])||0)+1)});
-sel[c].forEach(v=>m.has(v)||m.set(v,0));l.textContent='';
-[...m].filter(([v])=>f.every(x=>norm(v).includes(x)||split(v).some(w=>key(x).length>1&&key(w).startsWith(key(x))))).sort((a,b)=>a[0].localeCompare(b[0],'bn')).forEach(([v,n])=>{const a=el('label',l),x=el('input',a);x.type='checkbox';x.checked=sel[c].has(v);a.append(` ${v} (${n})`);x.onchange=()=>{x.checked?sel[c].add(v):sel[c].delete(v);run()}});l.scrollTop=top})}
+function options(){if($('panel').hidden)return;
+const q=split(norm($('q').value)).map(x=>({x:mask(x),k:key(x)}));
+const hit=D.map((r,i)=>q.every(t=>text[i].includes(t.x)||(t.k.length>1&&keys[i].some(y=>y.startsWith(t.k)))));
+F.forEach(([c])=>{const m=new Map,other=F.filter(([o])=>o!==c&&sel[o].size);
+D.forEach((r,i)=>{if(hit[i]&&other.every(([o])=>sel[o].has(r[o])))m.set(r[c],(m.get(r[c])||0)+1)});
+sel[c].forEach(v=>m.has(v)||m.set(v,0));opt[c]=[...m].sort((a,b)=>coll.compare(a[0],b[0]));list(c)})}
+const opt={},coll=new Intl.Collator('bn');
+function list(c){const l=$('l'+c),top=l.scrollTop,f=split(norm($('f'+c).value)).map(x=>({x,k:key(x)})),frag=document.createDocumentFragment();
+(opt[c]||[]).filter(([v])=>f.every(t=>norm(v).includes(t.x)||(t.k.length>1&&split(v).some(w=>key(w).startsWith(t.k))))).forEach(([v,n])=>{const a=el('label',frag),x=el('input',a);x.type='checkbox';x.checked=sel[c].has(v);a.append(` ${v} (${n})`);x.onchange=()=>{x.checked?sel[c].add(v):sel[c].delete(v);run()}});
+l.textContent='';l.append(frag);l.scrollTop=top}
 function panel(){const p=$('panel');p.textContent='';el('button',p,'✕ বন্ধ').onclick=()=>p.hidden=true;
-const s=el('input',p);s.id='fq';s.type='search';s.placeholder='ফিল্টারে খুঁজুন';s.oninput=options;
-F.forEach(([c,t])=>{el('h3',p,t);const l=el('div',p);l.className='list';l.id='l'+c})}
-$('q').oninput=run;$('fb').onclick=()=>$('panel').hidden=!$('panel').hidden;
+F.forEach(([c,t])=>{el('h3',p,t);const s=el('input',p);s.id='f'+c;s.type='search';s.className='fq';s.placeholder=t+' খুঁজুন';s.oninput=()=>list(c);const l=el('div',p);l.className='list';l.id='l'+c})}
+let timer;$('q').oninput=()=>{clearTimeout(timer);timer=setTimeout(run,200)};$('fb').onclick=()=>{$('panel').hidden=!$('panel').hidden;setTimeout(options)};
 document.addEventListener('pointerdown',e=>{if(!$('panel').contains(e.target)&&e.target!==$('fb'))$('panel').hidden=true});
-$('clr').onclick=()=>{$('q').value='';F.forEach(([c])=>sel[c].clear());$('fq').value='';run()};
+$('clr').onclick=()=>{$('q').value='';F.forEach(([c])=>sel[c].clear());document.querySelectorAll('.fq').forEach(x=>x.value='');run()};
 $('pv').onclick=()=>{page--;draw()};$('nx').onclick=()=>{page++;draw()};
 const jump=()=>{const n=parseInt($('go').value);if(n){page=Math.min(pages(),Math.max(1,n))-1;draw()}};$('gb').onclick=jump;$('go').onkeydown=e=>{if(e.key==='Enter')jump()};
 function sheets(list){let s='';for(let i=0;i<list.length;i+=24)s+=`<section class="sheet"><h3>${esc($('title').textContent)}</h3><div class="grid">${list.slice(i,i+24).map(card).join('')}</div><p>Developer Nonigopal Ray · https://www.facebook.com/NonigopalS</p></section>`;$('print').innerHTML=s}
