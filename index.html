@@ -1,0 +1,87 @@
+---
+---
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>ইউনিয়ন পরিষদ তালিকা</title>
+<style>
+:root{--g:#0b6b50;--l:#cbd9d3}*{box-sizing:border-box}body{margin:0;background:#eef3f1;color:#14241f;font:16px/1.5 'Noto Sans Bengali',sans-serif}[hidden]{display:none!important}
+main{max-width:1100px;margin:auto;padding:16px}header{background:var(--g);color:#fff;border-radius:14px;padding:16px 20px}header a{color:#fff}h1{margin:0;font-size:1.5rem}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#q{flex:1 1 250px;border:2px solid var(--g)}input,button{font:inherit;padding:9px 14px;border-radius:9px;border:1px solid var(--l);background:#fff;color:inherit}button{cursor:pointer}
+#fb{background:linear-gradient(135deg,#0b6b50,#16a37a);color:#fff;border:0;border-radius:99px;font-weight:700;letter-spacing:.5px;box-shadow:0 4px 12px #0b6b5055}
+.dev{align-self:center;padding:7px 16px;border-radius:99px;background:linear-gradient(135deg,#4338ca,#db2777);color:#fff;text-decoration:none;font-weight:700}
+#panel{position:fixed;top:0;right:0;bottom:0;width:min(300px,82vw);overflow:auto;background:#fff;padding:14px;box-shadow:-8px 0 24px #0003;z-index:5}
+.list{max-height:220px;overflow:auto;border:1px solid var(--l);border-radius:8px;padding:6px;margin-bottom:12px}.list label{display:block}
+#chips button,#sug button{margin:0 6px 6px 0;padding:3px 12px;border-radius:99px;border-color:var(--g)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}article,.u{background:#fff;border:1px solid var(--l);border-top:4px solid var(--g);border-radius:12px;padding:12px}.u{color:var(--g);font-weight:700;font-size:1.2rem;text-decoration:none}
+article h2{margin:2px 0;font-size:1.1rem;color:var(--g)}article small{color:#55695f}article div{overflow-wrap:anywhere}mark{background:#ffe58a}
+.nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:14px}#go{width:100px}
+#load{text-align:center;padding:50px}#load i{display:inline-block;width:52px;height:52px;border:6px solid var(--l);border-top-color:var(--g);border-radius:50%;animation:r .8s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
+#foot{display:none;text-align:center}
+@media print{body{background:#fff;font-size:11px}main{max-width:none;padding:0}header{background:none;color:#000;text-align:center;padding:0 0 8px}header a,.bar,#panel,#chips,#sug,#count,.nav,#load{display:none!important}.grid{grid-template-columns:repeat(3,1fr);gap:5px}article{break-inside:avoid;border:1px solid #999;padding:5px}article h2{color:#000;font-size:12px}mark{background:none}#foot{display:block}}
+</style></head><body><main>
+<header><a id="home" href="./" hidden>← সব ইউনিয়ন</a><h1 id="title">ইউনিয়ন পরিষদ তালিকা</h1></header>
+<div id="load" role="status"><i></i><p>তালিকা লোড হচ্ছে…</p></div><div class="grid" id="land"></div>
+<div id="app" hidden><div class="bar"><input id="q" type="search" placeholder="নাম, পিতা, মাতা, ঠিকানা বা NID লিখুন"><button id="fb">⚙ ফিল্টার</button><button id="clr">সব মুছুন</button><a class="dev" href="https://www.facebook.com/NonigopalS" target="_blank" rel="noopener">Nonigopal Ray</a></div>
+<div id="panel" hidden></div><div id="chips"></div><div id="sug"></div><p id="count"></p><div class="grid" id="tb"></div>
+<div class="nav"><button id="pv">আগের</button><b id="pn"></b><button id="nx">পরের</button><input id="go" type="number" min="1" placeholder="পাতা নং"><button id="gb">যান</button></div>
+<div class="nav"><button id="p1">🖨 এই পাতা প্রিন্ট</button><button id="pa">🖨 সব ফলাফল প্রিন্ট</button></div>
+<p id="foot">Website Developer: Nonigopal Ray</p></div></main>
+<script>
+const LIST="{% for f in site.static_files %}{% if f.extname == '.json' and f.path contains '/data/' %}{{ f.name }}|{% endif %}{% endfor %}";
+{% raw %}
+const $=i=>document.getElementById(i),norm=s=>s.normalize('NFC').toLowerCase().replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c));
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const el=(t,p,text)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;p.append(e);return e};
+const MAP={};'ক:k খ:k গ:g ঘ:g ঙ:ng চ:s ছ:s জ:j ঝ:j ঞ:n ট:t ঠ:t ড:d ঢ:d ণ:n ত:t থ:t দ:d ধ:d ন:n প:p ফ:f ব:b ভ:b ম:m য:j র:r ল:l শ:s ষ:s স:s হ:h ড়:r ঢ়:r য়: ৎ:t ং:ng ৃ:r ঋ:r অ:a আ:a ই:a ঈ:a উ:a ঊ:a এ:a ঐ:a ও:a ঔ:a'.split(' ').forEach(p=>{const[a,b]=p.split(':');MAP[a.normalize('NFC')]=b});
+function key(w){w=norm(w);if(/^\d+$/.test(w))return w;
+if(/^(মোঃ?|md\.?|mohammad|muhammad|mohammed)$/.test(w))return'md';
+if(/^(মোছাঃ?|মোসাঃ?|মোসাম্মৎ|mst\.?|most\.?|mosa\.?|mosammat)$/.test(w))return'mst';
+w=w.replace(/ক্ষ/g,'ক').replace(/্য/g,'').replace(/য়/g,'').replace(/[ঀ-৿]/g,c=>MAP[c]||'');
+w=w.replace(/[^a-z0-9]/g,'').replace(/ch+/g,'s').replace(/sh/g,'s').replace(/ph/g,'f').replace(/([bkgtdj])h/g,'$1').replace(/z/g,'j').replace(/v/g,'b').replace(/[qc]/g,'k').replace(/x/g,'ks').replace(/w/g,'');
+const f=/^y?[aeiou]/.test(w)?'a':'';if(f)w=w.replace(/^y?[aeiou]/,'');
+return f+w.slice(0,1)+w.slice(1).replace(/[aeiouyh]/g,'').replace(/(.)\1+/g,'$1')}
+const split=s=>s.split(/[\s,()|.]+/).filter(Boolean);
+function index(){text=D.map(r=>norm(r.join(' | ')));keys=text.map(t=>split(t).map(key));
+const vocab=new Map;D.forEach(r=>[1,2,3,6].forEach(c=>split(r[c]).forEach(x=>{if(x.length>1)vocab.set(x,(vocab.get(x)||0)+1)})));
+V=[...vocab].map(([w,n])=>({w,n,l:norm(w),k:key(w)}));
+}
+function dist(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]}
+function suggest(){const box=$('sug');box.textContent='';const parts=$('q').value.trim().split(/\s+/),last=norm(parts[parts.length-1]||'');
+if(last.length<3||/\d/.test(last))return;const k=key(last),bn=/[ঀ-৿]/.test(last);
+if(V.some(v=>v.l===last))return;
+const L=V.map(v=>{const dk=dist(k,v.k),d=bn?dist(last,v.l):dk;return{v,d,dk}}).filter(x=>x.dk<=(k.length>3?1:0)||(bn&&x.d<=(last.length>4?2:1))).sort((a,b)=>a.d-b.d||a.dk-b.dk||b.v.n-a.v.n).slice(0,6);
+if(L.length)box.append('আপনি কি খুঁজছেন: ');
+L.forEach(({v})=>{const b=document.createElement('button');b.textContent=v.w;b.onclick=()=>{parts[parts.length-1]=v.w;$('q').value=parts.join(' ');run()};box.append(b,' ')})}
+const F=[[8,'পর্যায়'],[5,'ওয়ার্ড'],[6,'ঠিকানা']],sel={8:new Set,5:new Set,6:new Set};
+let D=[],res=[],page=0,text,keys,V;
+const mask=x=>/^\d{10,}$/.test(x)?x.slice(0,2)+'•'.repeat(x.length-5)+x.slice(-3):x;
+function run(){const w=split(norm($('q').value)).map(x=>({x:mask(x),k:key(x)})),a=[],b=[];
+D.forEach((r,i)=>{if(!F.every(([c])=>!sel[c].size||sel[c].has(r[c])))return;
+if(w.every(q=>text[i].includes(q.x)))a.push(r);else if(w.every(q=>text[i].includes(q.x)||(q.k.length>1&&keys[i].some(y=>q.k.length>2?y.startsWith(q.k):y===q.k))))b.push(r)});
+res=a.concat(b);page=0;draw();chips();suggest()}
+const card=r=>`<article><small>ক্রমিক ${esc(r[0])} · পর্যায় ${esc(r[8])}</small><h2>${hl(r[1])}</h2><div>পিতা: ${hl(r[2])}</div><div>মাতা: ${hl(r[3])}</div><div>NID: ${esc(r[4])}</div><div>${hl(r[5])}</div><div>${hl(r[6])}</div></article>`;
+let hl=esc;
+const pages=()=>Math.max(1,Math.ceil(res.length/24));
+function draw(){const w=split($('q').value.normalize('NFC')).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));const re=w.length&&new RegExp('('+w.join('|')+')','gi');
+hl=s=>re?s.split(re).map((p,i)=>i%2?'<mark>'+esc(p)+'</mark>':esc(p)).join(''):esc(s);
+$('tb').innerHTML=res.slice(page*24,page*24+24).map(card).join('')||'<p>কিছু পাওয়া যায়নি।</p>';
+$('count').textContent=`মোট ${D.length} জনের মধ্যে ${res.length} জন`;$('pn').textContent=`${page+1}/${pages()}`;$('pv').disabled=!page;$('nx').disabled=page>=pages()-1}
+function chips(){const box=$('chips');box.textContent='';F.forEach(([c,t])=>sel[c].forEach(v=>{el('button',box,`${t}: ${v} ✕`).onclick=()=>{sel[c].delete(v);panel();run()}}))}
+function panel(){const p=$('panel');p.textContent='';el('button',p,'✕ বন্ধ').onclick=()=>p.hidden=true;
+F.forEach(([c,t])=>{el('h3',p,t);const l=el('div',p);l.className='list';const m=new Map;D.forEach(r=>m.set(r[c],(m.get(r[c])||0)+1));
+[...m].sort((a,b)=>a[0].localeCompare(b[0],'bn')).forEach(([v,n])=>{const a=el('label',l),x=el('input',a);x.type='checkbox';x.checked=sel[c].has(v);a.append(` ${v} (${n})`);x.onchange=()=>{x.checked?sel[c].add(v):sel[c].delete(v);run()}})})}
+$('q').oninput=run;$('fb').onclick=()=>$('panel').hidden=!$('panel').hidden;
+document.addEventListener('pointerdown',e=>{if(!$('panel').contains(e.target)&&e.target!==$('fb'))$('panel').hidden=true});
+$('clr').onclick=()=>{$('q').value='';F.forEach(([c])=>sel[c].clear());panel();run()};
+$('pv').onclick=()=>{page--;draw()};$('nx').onclick=()=>{page++;draw()};
+const jump=()=>{const n=parseInt($('go').value);if(n){page=Math.min(pages(),Math.max(1,n))-1;draw()}};$('gb').onclick=jump;$('go').onkeydown=e=>{if(e.key==='Enter')jump()};
+$('p1').onclick=()=>print();$('pa').onclick=()=>{$('tb').innerHTML=res.map(card).join('');print()};
+addEventListener('afterprint',draw);
+async function start(){const files=LIST.startsWith('{')?['koimari-1.json']:LIST.split('|').filter(Boolean);
+const all=await Promise.all(files.map(async f=>{const r=await fetch('data/'+f);if(!r.ok)throw f;return{id:f.replace(/-\d+\.json$/,''),...await r.json()}}));
+const u=new URLSearchParams(location.search).get('u'),mine=all.filter(d=>d.id===u).sort((a,b)=>a.phase-b.phase);
+$('load').hidden=true;
+if(!mine.length){new Map(all.map(d=>[d.id,d.union])).forEach((name,id)=>{const a=el('a',$('land'),name);a.className='u';a.href='?u='+encodeURIComponent(id)});return}
+$('title').textContent=document.title=mine[0].union;$('home').hidden=false;$('app').hidden=false;
+D=mine.flatMap(d=>d.rows.map(r=>[...r,String(d.phase)]));index();panel();run()}
+start().catch(()=>{$('load').textContent='তালিকা লোড হয়নি। পাতাটি রিফ্রেশ করুন।'});
+{% endraw %}
+</script></body></html>
